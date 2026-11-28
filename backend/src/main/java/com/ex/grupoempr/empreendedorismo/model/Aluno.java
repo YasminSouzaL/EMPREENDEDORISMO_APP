@@ -135,4 +135,8 @@ public class Aluno {
     public void setSenha(String senha) {
         this.senha = senha;
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> origin/teste/merge-auth-bank
