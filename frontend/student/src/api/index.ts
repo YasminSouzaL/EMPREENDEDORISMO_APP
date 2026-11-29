@@ -1,4 +1,4 @@
-import type { Answer, Assignment, Attempt, Course, Profile, Question, Ranking, StudentGroup } from '@/types/student'
+import type { Alternativa, Aluno, Answer, Assignment, Attempt, Course, Profile, Question, Ranking, StudentGroup } from '@/types/student'
 const base = (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/$/, '')
 async function request<T>(path: string, token = '', body?: unknown, signal?: AbortSignal, method?: string): Promise<T> {
   const response = await fetch(base + path, { method: method ?? (body === undefined ? 'GET' : 'POST'), signal, headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) })
@@ -17,3 +17,7 @@ export const ranking = (token: string, signal?: AbortSignal) => request<Ranking>
 export const attempts = (token: string, id: string) => request<Attempt[]>(`/student/activities/${encodeURIComponent(id)}/attempts`, token)
 export const startQuestion = (token: string, id: string, questionId: string) => request<Question>(`/student/activities/${encodeURIComponent(id)}/questions/${encodeURIComponent(questionId)}/start`, token, {})
 export const answerQuestion = (token: string, id: string, questionId: string, optionId: string) => request<Answer>(`/student/activities/${encodeURIComponent(id)}/questions/${encodeURIComponent(questionId)}/answer`, token, { optionId })
+// Trilhas: o aluno autenticado só enxerga o próprio cadastro em GET /alunos.
+export const ownStudent = async (token: string, signal?: AbortSignal) => (await request<Aluno[]>('/alunos', token, undefined, signal))?.[0] ?? null
+export const trackQuestions = (token: string, trackId: number, signal?: AbortSignal) => request<unknown>(`/questoes?trilhaId=${encodeURIComponent(trackId)}`, token, undefined, signal)
+export const sendTrackAnswer = (token: string, body: { alunoId: number; questaoId: number | string; alternativa: Alternativa }) => request<unknown>('/respostas', token, body)
