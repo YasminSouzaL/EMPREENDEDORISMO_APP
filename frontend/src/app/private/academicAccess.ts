@@ -3,7 +3,8 @@ import type { AcademicAccess } from '@app/academic'
 import type { Member } from '@/types/portal'
 
 export function getAcademicAccess(member: Member): AcademicAccess {
-  if (member.role === 'admin' || member.role === 'director') return { allowedCourseIds: null }
+  // if (member.role === 'admin' || member.role === 'director') return { allowedCourseIds: null }
+  if (member.role === 'admin' || member.role === 'director' || member.courseIds.length === 0) return { allowedCourseIds: null }
   return { allowedCourseIds: member.courseIds, allowedClassIds: member.classIds }
 }
 

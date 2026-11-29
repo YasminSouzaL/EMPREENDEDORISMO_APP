@@ -11,6 +11,8 @@ import { Dashboard } from './Dashboard'
 import { Members } from './Members'
 import { SchoolSettings } from './SchoolSettings'
 import { getAcademicAccess, normalizeClassLabel } from './academicAccess'
+import { Trails } from './Trails'
+import { Chat } from './Chat'
 
 function ClassroomRoster({ access }: { access: AcademicAccess }) {
   const { courseId, classId } = useParams()
@@ -70,6 +72,8 @@ export default function PrivateRoutes() {
       <Route path="disciplinas/:courseId/atividades" element={viewAcademics && school ? <Activities {...access} schoolId={school.id} /> : goHome} />
       <Route path="integrantes" element={viewMembers ? <Members /> : goHome} />
       <Route path="configuracoes" element={manageSchool ? <SchoolSettings /> : goHome} />
+      <Route path="trilhas" element={member && !visitor ? <Trails /> : goHome} />
+      <Route path="chat" element={member && !visitor ? <Chat /> : goHome} />
       <Route path="*" element={<MissingPage />} />
     </Route>
   </Routes>

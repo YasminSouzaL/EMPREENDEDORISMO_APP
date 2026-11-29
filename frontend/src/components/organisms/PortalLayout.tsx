@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react'
-import { BookOpen, CalendarDays, LayoutDashboard, LogOut, Settings2, UsersRound } from 'lucide-react'
+import { BookOpen, CalendarDays, LayoutDashboard, LogOut, Settings2, UsersRound, ClipboardList,MessageCircle } from 'lucide-react'
 import { Navigate, NavLink, Outlet } from 'react-router-dom'
 import { Avatar, Brand, Button } from '@atoms'
 import { getPortalPermissions, usePortal } from '@context'
 import { roleLabels } from '@/types/portal'
+import { Label } from 'evergreen-ui'
 
 export function PortalLayout() {
   const { school, member, visitor, signOut } = usePortal()
@@ -15,6 +16,8 @@ export function PortalLayout() {
     { to: '/portal/disciplinas', label: 'Disciplinas', icon: BookOpen, visible: viewAcademics },
     { to: '/portal/integrantes', label: 'Integrantes', icon: UsersRound, visible: viewMembers },
     { to: '/portal/configuracoes', label: 'Escola', icon: Settings2, visible: manageSchool },
+    { to: '/portal/trilhas', label: 'Trilhas', icon: ClipboardList, visible: !visitor },
+    { to: '/portal/chat', label: 'Chat',icon: MessageCircle, visible: !visitor  }
   ]
   const theme = school ? { '--accent': school.accent } as CSSProperties : undefined
   const displayName = member?.name ?? 'Visitante'

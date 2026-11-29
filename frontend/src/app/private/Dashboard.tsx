@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarDays, Settings2, UsersRound } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, Settings2,ClipboardList, UsersRound,MessageCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHeading } from '@molecules'
 import { getPortalPermissions, usePortal } from '@context'
@@ -16,6 +16,8 @@ export function Dashboard() {
     { to: '/portal/disciplinas', icon: BookOpen, label: 'Disciplinas e turmas', description: visitor ? 'Consulte disciplinas, turmas e horários de exemplo.' : 'Veja horários, estudantes e atividades.', visible: viewAcademics },
     { to: '/portal/integrantes', icon: UsersRound, label: 'Integrantes', description: 'Consulte os profissionais e os alunos.', visible: viewMembers },
     { to: '/portal/configuracoes', icon: Settings2, label: 'Identidade da escola', description: 'Personalize o nome, o logotipo e a cor.', visible: manageSchool },
+    { to: '/portal/trilhas', icon: ClipboardList, label: 'Trilhas', description: 'Acompanhe as questões e o desempenho dos alunos.', visible: !!member && !visitor },
+    { to: '/portal/chat',icon: MessageCircle, label: 'Chat', description: visitor ? 'Explore conversas e canais de demonstração.': 'Comunique-se com alunos, responsáveis e equipe escolar.',visible: true},
   ]
   const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full' }).format(new Date())
 
