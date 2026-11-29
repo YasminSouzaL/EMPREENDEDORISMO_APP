@@ -20,7 +20,11 @@ public class Professor {
     private String email;
 
     @NotBlank(message = "Senha é obrigatória")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private String senha;
+    private String schoolId;
+    public String getSchoolId() { return schoolId; }
+    public void setSchoolId(String schoolId) { this.schoolId = schoolId; }
 
     public Professor() {}
 

@@ -22,8 +22,12 @@ public class Ocorrencia {
     private Aluno aluno;
 
     @ManyToOne
-    @JoinColumn(name = "professor_id", nullable = false)
+    @JoinColumn(name = "professor_id")
     private Professor professor;
+
+    private String schoolId;
+    public String getSchoolId() { return schoolId; }
+    public void setSchoolId(String schoolId) { this.schoolId = schoolId; }
 
     public Ocorrencia() {
     }

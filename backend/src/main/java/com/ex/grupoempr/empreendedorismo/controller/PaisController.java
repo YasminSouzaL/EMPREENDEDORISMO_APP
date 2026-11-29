@@ -1,52 +1,13 @@
 package com.ex.grupoempr.empreendedorismo.controller;
-
-import com.ex.grupoempr.empreendedorismo.model.Pais;
-import com.ex.grupoempr.empreendedorismo.repository.PaisRepository;
-import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import com.ex.grupoempr.empreendedorismo.portal.PortalController;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-@RestController
-@RequestMapping("/pais")
+import jakarta.validation.Valid;
+import java.util.*;
+/** O cadastro de responsáveis usa os vínculos escolares persistidos do portal. */
+@RestController @RequestMapping("/pais")
 public class PaisController {
-
-    @Autowired
-    private PaisRepository paisRepository;
-
-    @GetMapping
-    public List<Pais> listarTodos() {
-        return paisRepository.findAll();
-    }
-
-    @GetMapping("/{id}")
-    public ResponseEntity<Pais> buscarPorId(@PathVariable Long id) {
-        return paisRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    @PostMapping
-    public ResponseEntity<Pais> cadastrar(@Valid @RequestBody Pais pais) {
-        Pais novoPais = paisRepository.save(pais);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novoPais);
-    }
-
-    // Endpoint de login simples por email/senha para o front
-    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> credenciais) {
-        String email = credenciais.get("email");
-        String senha = credenciais.get("senha");
-
-        Optional<Pais> paisOpt = paisRepository.findByEmail(email);
-        if (paisOpt.isPresent() && paisOpt.get().getSenha().equals(senha)) {
-            return ResponseEntity.ok(paisOpt.get());
-        }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos");
-    }
+    private final PortalController portal;
+    public PaisController(PortalController portal) {this.portal=portal;}
+    @GetMapping public List<Map<String,Object>> list(@RequestHeader(value="Authorization",required=false) String token) {return portal.guardians(token);}
+    @PostMapping public Map<String,Object> create(@RequestHeader(value="Authorization",required=false) String token,@Valid @RequestBody PortalController.GuardianInput input) {return portal.createGuardian(token,input);}
 }

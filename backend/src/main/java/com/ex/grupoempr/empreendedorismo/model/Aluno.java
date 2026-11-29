@@ -24,36 +24,34 @@ public class Aluno {
     @JoinColumn(name = "trilha_id")
     private Trilha trilha;
 
-    private Integer pontos = 0;
-
-    private String email;
-    
-
-
-   
-
-    //senha
-    @NotBlank 
-    private String senha;
-
-
     @ManyToOne
-    @JoinColumn(name = "pais_id", nullable = false)
+    @JoinColumn(name = "pais_id")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private Pais pais;
+    private String email;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String senha;
+    public Pais getPais() { return pais; }
+    public void setPais(Pais pais) { this.pais = pais; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getSenha() { return senha; }
+    public void setSenha(String senha) { this.senha = senha; }
+    private Integer pontos = 0;
+    private String schoolId;
+
+    public String getSchoolId() { return schoolId; }
+    public void setSchoolId(String schoolId) { this.schoolId = schoolId; }
+
     public Aluno() {
     }
 
-    public Aluno(String nome, String matricula, String turma, Trilha trilha, String senha,Pais pais, String email) {
+    public Aluno(String nome, String matricula, String turma, Trilha trilha) {
         this.nome = nome;
         this.matricula = matricula;
         this.turma = turma;
         this.trilha = trilha;
         this.pontos = 0;
-        this.senha = senha;
-        this.pais = pais;
-        this.email = email;
-
-        
     }
 
     public Long getId() {
@@ -98,18 +96,5 @@ public class Aluno {
 
     public void setPontos(Integer pontos) {
         this.pontos = pontos;
-    }
-
-    public Pais getPais() { return pais; }
-    public void setPais(Pais pais) { this.pais = pais; }
-    public String getSenha() { return senha; }
-    public void setSenha(String senha) { this.senha = senha; }
-
-    public  String getEmail(){
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
     }
 }
