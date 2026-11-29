@@ -20,7 +20,7 @@ Em outro terminal, no mesmo diretório, execute `npm run dev:student`. Os endere
 
 `npm run build` em `frontend` valida e compila os dois sites. Os artefatos ficam em `admin/dist` e `student/dist`.
 
-Cada site usa `VITE_API_BASE_URL` quando a API está em outro endereço. `VITE_STUDENT_URL` no administrativo e `VITE_ADMIN_URL` no estudante configuram os links entre os sites. Nunca coloque credenciais do banco em variáveis `VITE_*`.
+Cada site usa `VITE_API_BASE_URL` quando a API está em outro endereço. Durante o desenvolvimento, `VITE_API_PROXY_TARGET` configura o destino do proxy `/api` (por padrão `http://localhost:8080`); use `http://localhost:8081` se a porta 8080 estiver ocupada. `VITE_STUDENT_URL` no administrativo e `VITE_ADMIN_URL` no estudante configuram os links entre os sites. Nunca coloque credenciais do banco em variáveis `VITE_*`.
 
 ## Backend
 
