@@ -19,8 +19,9 @@ export function useStudentPortal() {
       try {
         const profile = await api.profile(token, controller.signal)
         if (profile.member.role !== 'student') throw new Error('Este site é exclusivo dos estudantes. Use o Portal Enigma para a administração e responsáveis.')
-        const [activities, ranks, disciplines, teams] = await Promise.all([api.assignments(token, controller.signal), api.ranking(token, controller.signal), api.courses(token, controller.signal), api.groups(token, controller.signal)])
-        if (!controller.signal.aborted) { setProfile(profile); setAssignments(activities); setRanking(ranks); setCourses(disciplines); setGroups(teams) }
+        // Cada bloco é opcional: se um endpoint não existir no backend, as trilhas continuam disponíveis.
+        const [activities, ranks, disciplines, teams] = await Promise.allSettled([api.assignments(token, controller.signal), api.ranking(token, controller.signal), api.courses(token, controller.signal), api.groups(token, controller.signal)])
+        if (!controller.signal.aborted) { setProfile(profile); setAssignments(activities.status === 'fulfilled' ? activities.value : []); setRanking(ranks.status === 'fulfilled' ? ranks.value : { rounds: [], rewards: [] }); setCourses(disciplines.status === 'fulfilled' ? disciplines.value : []); setGroups(teams.status === 'fulfilled' ? teams.value : []) }
       } catch (reason) { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Não foi possível carregar seu espaço.') }
       finally { if (!controller.signal.aborted) setLoading(false) }
     })()

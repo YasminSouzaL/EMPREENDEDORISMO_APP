@@ -9,8 +9,8 @@ export interface Answer { correct: boolean; correctOptionId: string; points: num
 export interface Trilha { id: number; nome: string }
 export interface Aluno { id: number; nome: string; matricula: string; turma: string; pontos: number; trilha?: Trilha }
 export type Alternativa = 'A' | 'B' | 'C'
-export interface TrackQuestion { id: number | string; prompt: string; options: { letter: Alternativa; text: string }[] }
-export interface TrackAnswer { questionId: string; chosen: Alternativa; correct?: boolean; correctLetter?: Alternativa; points?: number }
+export interface TrackQuestion { id: number | string; prompt: string; points?: number; options: { letter: Alternativa; text: string }[] }
+export interface TrackAnswer { questionId: string; chosen: Alternativa; correct?: boolean; correctLetter?: Alternativa; points?: number; previous?: boolean }
 export interface TrackProgress { basePoints: number; answers: TrackAnswer[] }
 export interface TrackResult { trackId: number; trackName: string; finishedAt: string; total: number; correct: number | null; points: number | null; answers: TrackAnswer[] }
 export interface Ranking { rounds: { id: string; title: string; ownPoints: number; groups: { id?: string; name: string; average: number; own?: boolean; memberCount?: number }[] }[]; rewards: { id: string; name: string; icon: string }[] }

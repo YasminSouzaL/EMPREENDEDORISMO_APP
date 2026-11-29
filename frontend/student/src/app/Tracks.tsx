@@ -7,7 +7,7 @@ import type { Alternativa, Aluno, TrackQuestion, TrackResult, Trilha } from '@/t
 
 type View = 'tracks' | 'results'
 
-export function Tracks({ token, view, onViewChange }: { token: string; view: View; onViewChange: (view: View) => void }) {
+export function Tracks({ token, memberId, view, onViewChange }: { token: string; memberId?: string; view: View; onViewChange: (view: View) => void }) {
   const [student, setStudent] = useState<Aluno | null>(null)
   const [results, setResults] = useState<TrackResult[]>([])
   const [loading, setLoading] = useState(true)
@@ -18,12 +18,12 @@ export function Tracks({ token, view, onViewChange }: { token: string; view: Vie
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true); setError('')
-    api.ownStudent(token, controller.signal)
+    api.ownStudent(token, memberId, controller.signal)
       .then((found) => { if (!controller.signal.aborted) { setStudent(found); setResults(found ? loadResults(found.id) : []) } })
       .catch((reason: unknown) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Não foi possível carregar suas trilhas.') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [token, version])
+  }, [token, memberId, version])
 
   if (loading) return <p role="status">Carregando suas trilhas…</p>
   if (error) return <div className="feedback error" role="alert"><p>{error}</p><Button className="mt-3" onClick={() => setVersion((value) => value + 1)}>Tentar novamente</Button></div>
@@ -32,10 +32,10 @@ export function Tracks({ token, view, onViewChange }: { token: string; view: Vie
   const track = student.trilha
   const done = track ? results.find((result) => result.trackId === track.id) : undefined
   // Atualiza o histórico e o total de pontos sem fechar a trilha que está aberta.
-  const refresh = () => { setResults(loadResults(student.id)); void api.ownStudent(token).then(setStudent).catch(() => undefined) }
+  const refresh = () => { setResults(loadResults(student.id)); void api.ownStudent(token, memberId).then(setStudent).catch(() => undefined) }
 
   if (view === 'results') return <ResultsView student={student} results={results} onOpenTracks={() => onViewChange('tracks')} />
-  if (running && track) return <TrackRun token={token} studentId={student.id} startPoints={student.pontos} track={track} onExit={() => setRunning(false)} onFinished={refresh} onShowResults={() => { setRunning(false); onViewChange('results') }} />
+  if (running && track) return <TrackRun token={token} memberId={memberId} studentId={student.id} startPoints={student.pontos} track={track} onExit={() => setRunning(false)} onFinished={refresh} onShowResults={() => { setRunning(false); onViewChange('results') }} />
 
   const sent = track ? loadProgress(student.id, track.id, student.pontos).answers.length : 0
   return <section className="grid gap-5">
@@ -63,7 +63,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return <div className="result-stat"><strong>{value}</strong><span>{label}</span></div>
 }
 
-function TrackRun({ token, studentId, startPoints, track, onExit, onFinished, onShowResults }: { token: string; studentId: number; startPoints: number; track: Trilha; onExit: () => void; onFinished: () => void; onShowResults: () => void }) {
+function TrackRun({ token, memberId, studentId, startPoints, track, onExit, onFinished, onShowResults }: { token: string; memberId?: string; studentId: number; startPoints: number; track: Trilha; onExit: () => void; onFinished: () => void; onShowResults: () => void }) {
   const [questions, setQuestions] = useState<TrackQuestion[]>([])
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
@@ -95,7 +95,7 @@ function TrackRun({ token, studentId, startPoints, track, onExit, onFinished, on
     let alive = true
     void (async () => {
       let gained: number | null = null
-      try { const fresh = await api.ownStudent(token); if (fresh) gained = Math.max(0, fresh.pontos - progress.basePoints) } catch { /* Sem o total do servidor, os pontos dependem da resposta de cada questão. */ }
+      try { const fresh = await api.ownStudent(token, memberId); if (fresh) gained = Math.max(0, fresh.pontos - progress.basePoints) } catch { /* Sem o total do servidor, os pontos dependem da resposta de cada questão. */ }
       if (!alive) return
       const closed = summarize(track.id, track.nome, questions.length, progress.answers, gained)
       saveResult(studentId, closed); setResult(closed); onFinished()
@@ -104,15 +104,22 @@ function TrackRun({ token, studentId, startPoints, track, onExit, onFinished, on
   }, [finished])
 
   async function submit(question: TrackQuestion) {
-    const chosen = selected[String(question.id)]
+    const key = String(question.id), chosen = selected[key]
     if (!chosen) return
-    setSending(String(question.id)); setError('')
+    setSending(key); setError('')
     try {
       const raw = await api.sendTrackAnswer(token, { alunoId: studentId, questaoId: question.id, alternativa: chosen })
       const answer = normalizeAnswer(raw, question.id, chosen)
       const next = { ...progress, answers: [...progress.answers.filter((item) => item.questionId !== answer.questionId), answer] }
       setProgress(next); saveProgress(studentId, track.id, next)
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível enviar a resposta.') }
+    } catch (reason) {
+      const message = reason instanceof Error ? reason.message : ''
+      if (/já foi respondida/i.test(message)) {
+        // O servidor já tem uma resposta desta questão (outro aparelho ou sessão); segue sem o resultado dela.
+        const next = { ...progress, answers: [...progress.answers.filter((item) => item.questionId !== key), { questionId: key, chosen, previous: true }] }
+        setProgress(next); saveProgress(studentId, track.id, next)
+      } else setError(message || 'Não foi possível enviar a resposta.')
+    }
     finally { setSending('') }
   }
 
@@ -128,12 +135,12 @@ function TrackRun({ token, studentId, startPoints, track, onExit, onFinished, on
       {questions.map((question, index) => {
         const key = String(question.id), given = answerOf(question), choice = given?.chosen ?? selected[key]
         return <article className="panel track-question" key={key}>
-          <span className="eyebrow">QUESTÃO {index + 1}</span><p className="whitespace-pre-wrap leading-relaxed">{question.prompt}</p>
+          <span className="eyebrow">QUESTÃO {index + 1}{question.points !== undefined && ` · ${question.points} pontos`}</span><p className="whitespace-pre-wrap leading-relaxed">{question.prompt}</p>
           <div className="grid gap-3" role="radiogroup" aria-label={`Alternativas da questão ${index + 1}`}>{question.options.map((option) => {
             const state = !given ? '' : given.correctLetter === option.letter || (given.chosen === option.letter && given.correct) ? 'correct' : given.chosen === option.letter && given.correct === false ? 'wrong' : ''
             return <button key={option.letter} type="button" role="radio" aria-checked={choice === option.letter} disabled={!!given || !!sending} className={`alt-option ${state}`} onClick={() => setSelected((current) => ({ ...current, [key]: option.letter }))}><strong className="alt-letter">{option.letter}</strong><span>{option.text}</span></button>
           })}</div>
-          {given ? <p className="feedback" role="status">{given.correct === undefined ? 'Resposta enviada.' : given.correct ? 'Resposta correta! ✨' : given.correctLetter ? `A alternativa correta é ${given.correctLetter}.` : 'Resposta incorreta.'}{given.points !== undefined && ` Você ganhou ${given.points} pontos.`}</p>
+          {given ? <p className="feedback" role="status">{given.previous ? 'Esta questão já tinha sido respondida antes; o resultado dela não está disponível aqui.' : given.correct === undefined ? 'Resposta enviada.' : given.correct ? 'Resposta correta! ✨' : given.correctLetter ? `A alternativa correta é ${given.correctLetter}.` : 'Resposta incorreta.'}{given.points !== undefined && ` Você ganhou ${given.points} pontos.`}</p>
             : <Button disabled={!choice || !!sending} onClick={() => void submit(question)}>{sending === key ? 'Enviando…' : 'Confirmar resposta'}</Button>}
         </article>
       })}

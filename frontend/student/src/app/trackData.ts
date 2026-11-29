@@ -32,7 +32,8 @@ export function normalizeQuestions(raw: unknown): { questions: TrackQuestion[]; 
       const label = optionText(value)
       return label ? [{ letter, text: label }] : []
     })
-    return prompt && options.length ? [{ id: item.id, prompt, options }] : []
+    const points = typeof item.pontos === 'number' ? item.pontos : undefined
+    return prompt && options.length ? [{ id: item.id, prompt, options, points }] : []
   })
   return { questions, received: list.length }
 }
@@ -40,11 +41,15 @@ export function normalizeQuestions(raw: unknown): { questions: TrackQuestion[]; 
 /** Lê a resposta do POST /respostas, tolerando variações de nome dos campos. */
 export function normalizeAnswer(raw: unknown, questionId: number | string, chosen: Alternativa): TrackAnswer {
   const body = isRecord(raw) ? raw : {}
-  const flag = pick(body, ['correta', 'acertou', 'acerto', 'correct'])
+  const flag = pick(body, ['acertou', 'correta', 'acerto', 'correct'])
   const correctLetter = asLetter(pick(body, ['alternativaCorreta', 'respostaCorreta', 'gabarito'])) ?? (typeof flag === 'string' ? asLetter(flag) : undefined)
   const correct = typeof flag === 'boolean' ? flag : correctLetter ? correctLetter === chosen : undefined
-  const points = pick(body, ['pontos', 'pontuacao', 'points'])
-  return { questionId: String(questionId), chosen, correct, correctLetter, points: typeof points === 'number' && Number.isFinite(points) ? points : undefined }
+  const number = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : undefined
+  // pontosDaQuestao é o valor da questão: o aluno só ganha esses pontos se acertou.
+  const worth = number(body.pontosDaQuestao)
+  const awarded = number(pick(body, ['pontos', 'pontuacao', 'points']))
+  const points = awarded ?? (worth !== undefined && correct !== undefined ? (correct ? worth : 0) : undefined)
+  return { questionId: String(questionId), chosen, correct, correctLetter, points }
 }
 
 /** Fecha a trilha: acertos e pontos ficam nulos quando o servidor não os informa. */
