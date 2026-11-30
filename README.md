@@ -24,7 +24,7 @@ Cada site usa `VITE_API_BASE_URL` quando a API está em outro endereço. Durante
 
 ## Início rápido (local)
 
-Com JDK 17+ e Node.js 22.12+ instalados, na pasta `frontend` execute `npm run dev:local` (ou `node scripts/dev-local.mjs` na raiz). O comando sobe o backend com H2 em memória e dados de demonstração e o site do estudante em `http://localhost:5174`. Use `-- --admin` para subir também o administrativo. As contas `aluno@`, `professor@` e `admin@demo.enigma` usam a senha `enigma123`, ou o valor de `ENIGMA_DEMO_PASSWORD` se definido. A primeira execução baixa dependências e demora alguns minutos. Ctrl+C encerra tudo.
+Com JDK 17+ e Node.js 22.12+ instalados, na pasta `frontend` execute `npm run dev:local` (ou `node scripts/dev-local.mjs` na raiz). O comando sobe o backend com H2 em memória e dados de demonstração e o site do estudante em `http://localhost:5174`. Use `-- --admin` para subir também o administrativo. As contas `aluno@`, `professor@` e `admin@demo.enigma` usam a senha `enigma123`, ou o valor de `ENIGMA_DEMO_PASSWORD` se definido. A primeira execução baixa dependências e demora alguns minutos. Ctrl+C encerra tudo. Com tudo no ar, `node scripts/verify-trilha.mjs` testa o fluxo de trilhas do aluno (login, questões, resposta e pontos).
 
 ## Backend
 
