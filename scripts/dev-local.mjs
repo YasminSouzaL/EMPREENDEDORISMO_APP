@@ -19,7 +19,13 @@ function has(command, args = ['--version']) { return spawnSync(command, args, { 
 
 // 1. Pré-requisitos
 if (Number(process.versions.node.split('.')[0]) < 22) fail(`Node.js 22.12 ou mais novo é necessário (você tem ${process.version}).`)
-if (!has('java', ['-version'])) fail('Java (JDK 17 ou mais novo) não foi encontrado. Instale o JDK e abra um novo terminal.')
+// O Maven usa o JAVA_HOME quando ele existe; senão, o java do PATH. Spring Boot exige Java 17+.
+const javaBin = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin', 'java') : 'java'
+const javaOut = spawnSync(javaBin, ['-version'], { encoding: 'utf8' })
+if (javaOut.error || javaOut.status !== 0) fail(`Java não encontrado${process.env.JAVA_HOME ? ` (JAVA_HOME=${process.env.JAVA_HOME})` : ''}. Instale o JDK 17 ou mais novo (https://adoptium.net) e abra um novo terminal.`)
+const javaMatch = /version "(\d+)(?:\.(\d+))?/.exec(`${javaOut.stderr}${javaOut.stdout}`)
+const javaMajor = javaMatch ? Number(javaMatch[1] === '1' ? javaMatch[2] : javaMatch[1]) : 0
+if (javaMajor < 17) fail(`Seu Java é a versão ${javaMajor || 'desconhecida'}, mas o projeto precisa do JDK 17 ou mais novo.\n  Instale o JDK 21 (https://adoptium.net) e confira com "java -version" em um terminal novo.\n  Se continuar aparecendo a versão antiga, ajuste o JAVA_HOME e o Path (veja o README).`)
 const maven = process.env.ENIGMA_MVN === 'mvn' && has('mvn') ? ['mvn'] : existsSync(join(backend, win ? 'mvnw.cmd' : 'mvnw')) ? (win ? ['mvnw.cmd'] : ['sh', 'mvnw']) : has('mvn') ? ['mvn'] : null
 if (!maven) fail('Maven não encontrado e o backend não tem o mvnw.')
 
