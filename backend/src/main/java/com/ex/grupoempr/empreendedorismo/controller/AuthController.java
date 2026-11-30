@@ -2,7 +2,6 @@ package com.ex.grupoempr.empreendedorismo.controller;
 
 import com.ex.grupoempr.empreendedorismo.model.Aluno;
 import com.ex.grupoempr.empreendedorismo.model.Escola;
-import com.ex.grupoempr.empreendedorismo.model.Escola;
 import com.ex.grupoempr.empreendedorismo.model.Professor;
 import com.ex.grupoempr.empreendedorismo.repository.AlunoRepository;
 import com.ex.grupoempr.empreendedorismo.repository.ProfessorRepository;
@@ -26,12 +25,8 @@ public class AuthController {
     private static final Duration SESSION_TTL = Duration.ofHours(8);
     private static final String DEFAULT_SCHOOL_ACCENT = "#2563eb";
 
-    private static final Duration SESSION_TTL = Duration.ofHours(8);
-    private static final String DEFAULT_SCHOOL_ACCENT = "#2563eb";
-
     private final ProfessorRepository professorRepository;
     private final AlunoRepository alunoRepository;
-    private final ConcurrentMap<String, AuthSession> sessions = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, AuthSession> sessions = new ConcurrentHashMap<>();
 
     @Autowired
@@ -50,23 +45,8 @@ public class AuthController {
         String password = credentials.getOrDefault("password", credentials.get("senha"));
         if (email == null || email.isBlank() || password == null || password.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos");
-    public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
-        String email = credentials.get("email");
-        String password = credentials.getOrDefault("password", credentials.get("senha"));
-        if (email == null || email.isBlank() || password == null || password.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos");
         }
 
-        Professor professor = professorRepository.findByEmail(email)
-                .filter(candidate -> password.equals(candidate.getSenha()))
-                .orElse(null);
-
-        if (professor != null) {
-            if (professor.getEscola() == null) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("Conta sem escola associada");
-            }
-            String accessToken = createSession(professor.getId(), "teacher");
-            return ResponseEntity.ok(new LoginResponse(accessToken));
         Professor professor = professorRepository.findByEmail(email)
                 .filter(candidate -> password.equals(candidate.getSenha()))
                 .orElse(null);
