@@ -2,5 +2,5 @@
   "name": "enigma-frontends",
   "private": true,
   "workspaces": ["admin", "student"],
-  "scripts": { "build": "npm run build --workspaces", "dev:admin": "npm run dev --workspace=portal-enigma", "dev:student": "npm run dev --workspace=ava-enigma" }
+  "scripts": { "build": "npm run build --workspaces", "dev:local": "node ../scripts/dev-local.mjs","dev:admin": "npm run dev --workspace=portal-enigma", "dev:student": "npm run dev --workspace=ava-enigma" }
 }

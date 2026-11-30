@@ -22,6 +22,10 @@ Em outro terminal, no mesmo diretório, execute `npm run dev:student`. Os endere
 
 Cada site usa `VITE_API_BASE_URL` quando a API está em outro endereço. Durante o desenvolvimento, `VITE_API_PROXY_TARGET` configura o destino do proxy `/api` (por padrão `http://localhost:8080`); use `http://localhost:8081` se a porta 8080 estiver ocupada. `VITE_STUDENT_URL` no administrativo e `VITE_ADMIN_URL` no estudante configuram os links entre os sites. Nunca coloque credenciais do banco em variáveis `VITE_*`.
 
+## Início rápido (local)
+
+Com JDK 17+ e Node.js 22.12+ instalados, na pasta `frontend` execute `npm run dev:local` (ou `node scripts/dev-local.mjs` na raiz). O comando sobe o backend com H2 em memória e dados de demonstração e o site do estudante em `http://localhost:5174`. Use `-- --admin` para subir também o administrativo. As contas `aluno@`, `professor@` e `admin@demo.enigma` usam a senha `enigma123`, ou o valor de `ENIGMA_DEMO_PASSWORD` se definido. A primeira execução baixa dependências e demora alguns minutos. Ctrl+C encerra tudo.
+
 ## Backend
 
 Use JDK 17+ e Maven. Execute `mvn spring-boot:run` em `backend`. Sem configuração externa, a aplicação usa H2 em memória para desenvolvimento. Para Neon, configure `ENIGMA_DATABASE_URL` (JDBC), `ENIGMA_DATABASE_USER` e `ENIGMA_DATABASE_PASSWORD` no ambiente ou em `backend/.env.properties`, que é ignorado pelo Git. Configure também `ENIGMA_CORS_ORIGINS` com as origens dos dois sites. Um scheduler executa a cada quatro minutos uma consulta somente de leitura na tabela de alunos para manter o banco ativo sem alterar registros.
