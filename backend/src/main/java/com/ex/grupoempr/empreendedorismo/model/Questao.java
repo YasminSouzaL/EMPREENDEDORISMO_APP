@@ -17,8 +17,11 @@ public class Questao {
     @Column(nullable = false, length = 1000)
     private String enunciado;
 
+    @Column(name = "alternativa_a")
     private String alternativaA;
+    @Column(name = "alternativa_b")
     private String alternativaB;
+    @Column(name = "alternativa_c")
     private String alternativaC;
 
     // "A", "B" ou "C". WRITE_ONLY: o aluno nunca recebe o gabarito no JSON
